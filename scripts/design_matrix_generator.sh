@@ -26,6 +26,7 @@ for ((col=0; col<num_cols; col++)); do
 done
 
 # Output the matrix to a text file
+: > design_matrix.txt  # start from an empty file so re-runs don't append
 for ((row=0; row<num_rows; row++)); do
     for ((col=0; col<num_cols; col++)); do
         echo -n "${matrix[$((col*num_rows + row))]} " >> design_matrix.txt
