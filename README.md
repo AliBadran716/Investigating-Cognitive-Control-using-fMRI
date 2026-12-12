@@ -19,6 +19,7 @@ This report presents a detailed analysis of the Flanker Dataset using functional
 - [Results and Interpretation](#results-and-interpretation)
 - [Discussion](#discussion)
 - [Conclusion](#conclusion)
+- [Reproducing the Analysis](#reproducing-the-analysis)
 - [References](#references)
 
 ## Introduction
@@ -39,7 +40,7 @@ Twenty-six adult participants underwent 2 fMRI runs while performing the Flanker
 ## Analysis
 
 ![Project Workflow](assets/images/Project_Workflow.png)<br>
-Figure 1, Project Workflow
+Figure 2, Project Workflow
 
 ### Quality Control
 
@@ -113,9 +114,29 @@ In conclusion, using localized sphere masks and weighted approaches provided a m
 
 Despite indirect relationships observed, the study provides valuable insights into the neural mechanisms underlying cognitive control and response inhibition during the Flanker task.
 
+## Reproducing the Analysis
+
+**Data:** the Flanker dataset (26 subjects, 2 runs each) from Kelly et al. (2008), available on OpenNeuro as [ds000102](https://openneuro.org/datasets/ds000102). Download it in BIDS layout so each subject has `sub-XX/anat` and `sub-XX/func` folders.
+
+**Software:** [FSL](https://fsl.fmrib.ox.ac.uk/fsl/fslwiki) (BET, FEAT) and bash. Run the scripts from the folder that holds the `sub-XX` directories.
+
+| Step | Script | What it does |
+| --- | --- | --- |
+| 1 | `scripts/make_FSL_Timings.sh` | Turns each run's `events.tsv` into FSL three-column timing files for congruent and incongruent trials |
+| 2 | `scripts/featscript.sh` (or `firstLevelAnalysis.sh`) | Skull-strips the T1 with BET and runs first-level FEAT for every subject and run, using a design file made from `scripts/design_file.fsf` with `sub-01` as the template subject |
+| 3 | `scripts/rename.sh` | Renames each run's `.feat` output to `run1.feat` and `run2.feat` |
+| 4 | `scripts/secondLevelAnalysis.sh` | Runs the per-subject analysis that combines the two runs |
+| 5 | `scripts/design_matrix_generator.sh`, `scripts/COPE.sh` | Generate the design and contrast matrices used for the group-level model |
+
+The full write-up, with figures, is in [FMRI_Report.pdf](FMRI_Report.pdf).
+
 ## References
 
 Kelly, A.M., Uddin, L.Q., Biswal, B.B., Castellanos, F.X., Milham, M.P. (2008). Competition between functional brain networks mediates behavioral variability. Neuroimage, 39(1):527-37
 
 - Soares JM, Magalhães R, Moreira PS, Sousa A, Ganz E, Sampaio A, Alves V, Marques P and Sousa N (2016) A Hitchhiker’s Guide to Functional Magnetic Resonance Imaging. Front. Neurosci. 10:515. doi: 10.3389/fnins.2016.00515
 - AndysBrainBook website (https://andysbrainbook.readthedocs.io/en/latest/)
+
+## License
+
+The scripts and report are under the [MIT License](LICENSE). The Flanker dataset keeps its own OpenNeuro license.
